@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}FermentGES{% endblock %} — Suivi Fermentation &amp; GES</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-ferment">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+      <i class="bi bi-flask me-2"></i>FermentGES
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+            <i class="bi bi-speedometer2 me-1"></i>Tableau de bord
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'substrat' in request.endpoint %}active{% endif %}" href="{{ url_for('substrats') }}">
+            <i class="bi bi-layers me-1"></i>Substrats
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'experience' in request.endpoint %}active{% endif %}" href="{{ url_for('experiences') }}">
+            <i class="bi bi-journal-medical me-1"></i>Expériences
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'analytics' %}active{% endif %}" href="{{ url_for('analytics') }}">
+            <i class="bi bi-bar-chart-line me-1"></i>Analytique
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Flash messages -->
+<div class="container-fluid px-4 mt-3">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<!-- Main content -->
+<main class="container-fluid px-4 py-3">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer mt-auto py-3 bg-light border-top">
+  <div class="container-fluid px-4 text-muted small">
+    <span><i class="bi bi-cloud-fog2 me-1"></i>FermentGES — Suivi des émissions de gaz à effet de serre en fermentation microbienne</span>
+    <span class="float-end">GWP basé sur GIEC AR6 (2021) &middot; CO₂=1 &middot; CH₄=29.8 &middot; N₂O=273</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

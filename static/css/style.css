@@ -1,0 +1,185 @@
+/* =============================================
+   FermentGES — Feuille de style principale
+   ============================================= */
+
+:root {
+  --ferment-primary: #166534;
+  --ferment-accent:  #15803d;
+  --ferment-light:   #f0fdf4;
+  --ferment-dark:    #14532d;
+  --raffine-color:   #d97706;
+  --residuel-color:  #059669;
+}
+
+/* ---------- Layout ---------- */
+body {
+  background-color: #f8fafc;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* ---------- Navbar ---------- */
+.bg-ferment {
+  background: linear-gradient(135deg, var(--ferment-dark) 0%, var(--ferment-accent) 100%) !important;
+}
+
+.navbar-brand {
+  font-size: 1.25rem;
+  letter-spacing: -0.3px;
+}
+
+.nav-link {
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.5rem 0.9rem !important;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.nav-link:hover, .nav-link.active {
+  background: rgba(255,255,255,0.15);
+}
+
+/* ---------- Bouton principal ---------- */
+.btn-ferment {
+  background: linear-gradient(135deg, var(--ferment-accent), var(--ferment-primary));
+  color: #fff;
+  border: none;
+  font-weight: 600;
+}
+.btn-ferment:hover {
+  background: linear-gradient(135deg, var(--ferment-primary), var(--ferment-dark));
+  color: #fff;
+}
+
+/* ---------- KPI Cards ---------- */
+.kpi-card {
+  border-radius: 12px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08) !important;
+}
+.kpi-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.kpi-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #1e293b;
+}
+.kpi-label {
+  font-size: 0.8rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Soft bg helpers */
+.bg-primary-soft  { background: #eff6ff; }
+.bg-success-soft  { background: #f0fdf4; }
+.bg-warning-soft  { background: #fffbeb; }
+.bg-danger-soft   { background: #fef2f2; }
+
+/* ---------- Substrate badges ---------- */
+.badge-substrate-raffine {
+  background-color: #fef3c7;
+  color: #92400e;
+  font-weight: 600;
+  font-size: 0.75rem;
+  border: 1px solid #fcd34d;
+}
+.badge-substrate-residuel {
+  background-color: #d1fae5;
+  color: #065f46;
+  font-weight: 600;
+  font-size: 0.75rem;
+  border: 1px solid #6ee7b7;
+}
+
+/* ---------- Substrate chip (list item) ---------- */
+.substrate-chip {
+  font-size: 0.875rem;
+  color: #374151;
+  padding: 2px 0;
+}
+
+/* ---------- GWP Pills ---------- */
+.gwp-pill {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 4px;
+  text-align: center;
+}
+.gwp-ch4  { border-color: #fcd34d; background: #fffbeb; }
+.gwp-n2o  { border-color: #93c5fd; background: #eff6ff; }
+.gwp-gas  { font-size: 0.7rem; color: #6b7280; font-weight: 600; }
+.gwp-value { font-size: 1rem; font-weight: 700; color: #1e293b; }
+
+/* ---------- Experiment cards ---------- */
+.exp-card {
+  border-radius: 12px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.exp-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.09) !important;
+}
+
+/* ---------- Card radius ---------- */
+.card {
+  border-radius: 12px;
+}
+.card-header {
+  border-radius: 12px 12px 0 0 !important;
+  padding: 0.75rem 1.25rem;
+}
+
+/* ---------- Table ---------- */
+.table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+  font-weight: 600;
+}
+.table td {
+  vertical-align: middle;
+  font-size: 0.875rem;
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  font-size: 0.8rem;
+}
+
+/* ---------- Ferment light bg ---------- */
+.bg-ferment-light {
+  background: var(--ferment-light);
+  border: 1px solid #bbf7d0;
+}
+
+/* ---------- Color helpers for text ---------- */
+.text-ferment {
+  color: var(--ferment-accent) !important;
+}
+
+/* ---------- Responsive tweaks ---------- */
+@media (max-width: 768px) {
+  .kpi-value { font-size: 1.4rem; }
+  .d-flex.align-items-center.mb-4 { flex-direction: column; align-items: flex-start !important; gap: 0.75rem; }
+  .ms-auto { margin-left: 0 !important; }
+}

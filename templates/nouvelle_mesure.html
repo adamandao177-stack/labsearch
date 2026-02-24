@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle mesure GES{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex align-items-center mb-4">
+      <a href="{{ url_for('experience_detail', exp_id=exp.id) }}" class="btn btn-sm btn-outline-secondary me-3">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h1 class="h4 mb-0 fw-bold">Saisie de mesure GES</h1>
+        <p class="text-muted mb-0 small">
+          <i class="bi bi-journal-medical me-1"></i>{{ exp.name }} &nbsp;&middot;&nbsp;
+          <span class="badge badge-substrate-{{ exp.substrate.category }}">{{ exp.substrate.name }}</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post">
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Jour de fermentation <span class="text-danger">*</span></label>
+            <div class="input-group" style="max-width:200px;">
+              <span class="input-group-text"><i class="bi bi-calendar3"></i></span>
+              <input type="number" name="day" class="form-control" required min="0"
+                placeholder="ex: 7" />
+            </div>
+          </div>
+
+          <hr />
+          <h6 class="fw-bold text-danger mb-3">
+            <i class="bi bi-cloud-haze2 me-1"></i>Gaz à effet de serre (ppm)
+          </h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label">CO₂ (ppm)</label>
+              <div class="input-group">
+                <span class="input-group-text text-danger"><i class="bi bi-cloud"></i></span>
+                <input type="number" name="co2_ppm" class="form-control" step="0.01" min="0" placeholder="ppm" />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">CH₄ (ppm)</label>
+              <div class="input-group">
+                <span class="input-group-text text-warning"><i class="bi bi-fire"></i></span>
+                <input type="number" name="ch4_ppm" class="form-control" step="0.01" min="0" placeholder="ppm" />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">N₂O (ppm)</label>
+              <div class="input-group">
+                <span class="input-group-text text-info"><i class="bi bi-cloud-drizzle"></i></span>
+                <input type="number" name="n2o_ppm" class="form-control" step="0.001" min="0" placeholder="ppm" />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">H₂S (ppm)</label>
+              <input type="number" name="h2s_ppm" class="form-control" step="0.001" min="0" placeholder="ppm" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">H₂ (ppm)</label>
+              <input type="number" name="h2_ppm" class="form-control" step="0.001" min="0" placeholder="ppm" />
+            </div>
+          </div>
+
+          <!-- Calcul GWP temps réel -->
+          <div class="alert alert-secondary mb-4" id="gwpPreview">
+            <strong><i class="bi bi-calculator me-1"></i>GWP préliminaire (CO₂-éq.) :</strong>
+            <span id="gwpValue" class="ms-2 fw-bold fs-5 text-primary">0.00</span> ppm-éq.
+            <small class="d-block text-muted mt-1">
+              CO₂×1 + CH₄×29.8 + N₂O×273 &nbsp;(GIEC AR6, 100 ans)
+            </small>
+          </div>
+
+          <hr />
+          <h6 class="fw-bold text-success mb-3">
+            <i class="bi bi-bar-chart me-1"></i>Production de biogaz cumulée
+          </h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label">Biogaz total (mL)</label>
+              <input type="number" name="cumulative_biogas_ml" class="form-control" step="0.1" min="0" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">CO₂ cumulé (mL)</label>
+              <input type="number" name="cumulative_co2_ml" class="form-control" step="0.1" min="0" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">CH₄ cumulé (mL)</label>
+              <input type="number" name="cumulative_ch4_ml" class="form-control" step="0.1" min="0" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">BMP (mL CH₄/g MV)</label>
+              <input type="number" name="bmp" class="form-control" step="0.01" min="0"
+                placeholder="Potentiel Méthane Biochimique" />
+            </div>
+          </div>
+
+          <hr />
+          <h6 class="fw-bold text-primary mb-3">
+            <i class="bi bi-activity me-1"></i>Paramètres physico-chimiques
+          </h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label">pH</label>
+              <input type="number" name="ph" class="form-control" step="0.01" min="0" max="14" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Température (°C)</label>
+              <input type="number" name="temperature_c" class="form-control" step="0.1"
+                value="{{ exp.temperature_c }}" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Potentiel redox (mV)</label>
+              <input type="number" name="redox_mv" class="form-control" step="1" />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Observations</label>
+            <textarea name="notes" class="form-control" rows="2"
+              placeholder="Odeurs, turbidité, incidents, couleur du biogaz..."></textarea>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-success px-4">
+              <i class="bi bi-save me-1"></i>Enregistrer la mesure
+            </button>
+            <a href="{{ url_for('experience_detail', exp_id=exp.id) }}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Calcul GWP en temps réel
+(function() {
+  const co2Input = document.querySelector('[name=co2_ppm]');
+  const ch4Input = document.querySelector('[name=ch4_ppm]');
+  const n2oInput = document.querySelector('[name=n2o_ppm]');
+  const gwpEl = document.getElementById('gwpValue');
+
+  function updateGWP() {
+    const co2 = parseFloat(co2Input.value) || 0;
+    const ch4 = parseFloat(ch4Input.value) || 0;
+    const n2o = parseFloat(n2oInput.value) || 0;
+    const gwp = co2 * 1 + ch4 * 29.8 + n2o * 273;
+    gwpEl.textContent = gwp.toFixed(2);
+    gwpEl.className = 'ms-2 fw-bold fs-5 ' + (gwp > 5000 ? 'text-danger' : gwp > 1000 ? 'text-warning' : 'text-primary');
+  }
+
+  [co2Input, ch4Input, n2oInput].forEach(el => el && el.addEventListener('input', updateGWP));
+})();
+</script>
+{% endblock %}

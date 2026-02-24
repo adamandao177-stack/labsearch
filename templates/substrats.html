@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Substrats{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0 fw-bold">Substrats fermentescibles</h1>
+    <p class="text-muted mb-0">Milieux raffinés et milieux résiduels disponibles pour vos fermentations</p>
+  </div>
+  <div class="ms-auto">
+    <a href="{{ url_for('nouveau_substrat') }}" class="btn btn-ferment">
+      <i class="bi bi-plus-circle me-1"></i>Nouveau substrat
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Substrats raffinés -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom">
+        <span class="badge badge-substrate-raffine me-2">Raffinés</span>
+        <span class="fw-semibold">Substrats de synthèse / analytiques</span>
+        <span class="float-end text-muted small">{{ raffines|length }} substrat(s)</span>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Nom</th>
+              <th class="text-center">MS %</th>
+              <th class="text-center">MV %</th>
+              <th class="text-center">C/N</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in raffines %}
+            <tr>
+              <td>
+                <div class="fw-medium">{{ s.name }}</div>
+                {% if s.description %}
+                <div class="text-muted small">{{ s.description[:80] }}{% if s.description|length > 80 %}…{% endif %}</div>
+                {% endif %}
+              </td>
+              <td class="text-center">{{ s.total_solids_pct or '—' }}</td>
+              <td class="text-center">{{ s.volatile_solids_pct or '—' }}</td>
+              <td class="text-center">{{ s.cn_ratio or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Substrats résiduels -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom">
+        <span class="badge badge-substrate-residuel me-2">Résiduels</span>
+        <span class="fw-semibold">Milieux résiduels fermentescibles</span>
+        <span class="float-end text-muted small">{{ residuels|length }} substrat(s)</span>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Nom</th>
+              <th class="text-center">MS %</th>
+              <th class="text-center">MV %</th>
+              <th class="text-center">C/N</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in residuels %}
+            <tr>
+              <td>
+                <div class="fw-medium">{{ s.name }}</div>
+                {% if s.description %}
+                <div class="text-muted small">{{ s.description[:80] }}{% if s.description|length > 80 %}…{% endif %}</div>
+                {% endif %}
+              </td>
+              <td class="text-center">{{ s.total_solids_pct or '—' }}</td>
+              <td class="text-center">{{ s.volatile_solids_pct or '—' }}</td>
+              <td class="text-center">{{ s.cn_ratio or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Composition comparative -->
+<div class="card border-0 shadow-sm mt-4">
+  <div class="card-header bg-white border-bottom">
+    <i class="bi bi-bar-chart me-2 text-ferment"></i>
+    <span class="fw-semibold">Comparaison de composition (Carbone total %)</span>
+  </div>
+  <div class="card-body">
+    <div id="chartSubstrates" style="height:320px;"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const raffines = {{ raffines | map(attribute='to_dict') | list | tojson }};
+  const residuels = {{ residuels | map(attribute='to_dict') | list | tojson }};
+
+  const allSubs = [
+    ...raffines.map(s => ({...s, cat: 'Raffiné'})),
+    ...residuels.map(s => ({...s, cat: 'Résiduel'}))
+  ].filter(s => s.total_carbon_pct);
+
+  const traces = ['Raffiné', 'Résiduel'].map(cat => ({
+    type: 'bar',
+    name: cat,
+    x: allSubs.filter(s => s.cat === cat).map(s => s.name),
+    y: allSubs.filter(s => s.cat === cat).map(s => s.total_carbon_pct),
+    marker: { color: cat === 'Raffiné' ? '#f59e0b' : '#10b981' },
+    text: allSubs.filter(s => s.cat === cat).map(s => s.total_carbon_pct + '%'),
+    textposition: 'outside',
+  }));
+
+  Plotly.newPlot('chartSubstrates', traces, {
+    margin: {t: 20, b: 100, l: 50, r: 20},
+    yaxis: { title: 'Carbone total (%MS)' },
+    xaxis: { tickangle: -30 },
+    legend: { orientation: 'h', y: -0.35 },
+    plot_bgcolor: 'white', paper_bgcolor: 'white',
+  }, {responsive: true, displayModeBar: false});
+})();
+</script>
+{% endblock %}

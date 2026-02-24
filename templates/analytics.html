@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Analytique GES{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0 fw-bold">Analytique — Comparaison GES</h1>
+    <p class="text-muted mb-0">Substrats raffinés vs milieux résiduels fermentescibles</p>
+  </div>
+  <div class="ms-auto">
+    <select id="expSelector" class="form-select" style="min-width:280px;">
+      <option value="">-- Sélectionner une expérience --</option>
+      {% for exp in experiments %}
+      <option value="{{ exp.id }}">[{{ exp.substrate.category }}] {{ exp.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+<!-- Bilan par expérience sélectionnée -->
+<div id="bilanCard" class="card border-0 shadow-sm mb-4 d-none">
+  <div class="card-header bg-white border-bottom fw-semibold">
+    <i class="bi bi-clipboard-data me-2 text-ferment"></i>Bilan de l'expérience sélectionnée
+  </div>
+  <div class="card-body">
+    <div class="row g-3" id="bilanContent"></div>
+  </div>
+</div>
+
+<!-- Comparaison globale raffinés vs résiduels -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom">
+        <i class="bi bi-bar-chart-line me-2 text-danger"></i>
+        <span class="fw-semibold">CO₂ moyen par substrat (ppm)</span>
+      </div>
+      <div class="card-body">
+        <div id="chartCO2Comp" style="height:320px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom">
+        <i class="bi bi-bar-chart-line me-2 text-warning"></i>
+        <span class="fw-semibold">CH₄ moyen par substrat (ppm)</span>
+      </div>
+      <div class="card-body">
+        <div id="chartCH4Comp" style="height:320px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom">
+        <i class="bi bi-cloud-haze2 me-2 text-primary"></i>
+        <span class="fw-semibold">GWP CO₂-équivalent moyen par substrat</span>
+      </div>
+      <div class="card-body">
+        <div id="chartGWPComp" style="height:320px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom">
+        <i class="bi bi-pie-chart me-2 text-success"></i>
+        <span class="fw-semibold">BMP moyen (mL CH₄/g MV) — Potentiel méthane</span>
+      </div>
+      <div class="card-body">
+        <div id="chartBMPComp" style="height:320px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tableau récapitulatif -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white border-bottom">
+    <i class="bi bi-table me-2 text-ferment"></i>
+    <span class="fw-semibold">Tableau récapitulatif par substrat</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0" id="tableComp">
+        <thead class="table-light">
+          <tr>
+            <th>Substrat</th>
+            <th class="text-center">Catégorie</th>
+            <th class="text-center text-danger">CO₂ moy. (ppm)</th>
+            <th class="text-center text-warning">CH₄ moy. (ppm)</th>
+            <th class="text-center text-primary">GWP CO₂-éq.</th>
+            <th class="text-center text-success">BMP moy.</th>
+            <th class="text-center">Expériences</th>
+            <th class="text-center">Mesures</th>
+          </tr>
+        </thead>
+        <tbody id="tableCompBody">
+          <tr><td colspan="8" class="text-center text-muted py-4">Chargement…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const layout0 = {
+  margin: {t: 20, b: 100, l: 60, r: 20},
+  plot_bgcolor: 'white', paper_bgcolor: 'white',
+  xaxis: {tickangle: -30},
+  legend: {orientation: 'h', y: -0.4},
+};
+const cfg = {responsive: true, displayModeBar: false};
+
+function colorForCat(cat) {
+  return cat === 'raffine' ? '#f59e0b' : '#10b981';
+}
+
+// Load global comparison data
+fetch('/api/comparaison')
+  .then(r => r.json())
+  .then(data => {
+    if (!data.length) {
+      ['chartCO2Comp','chartCH4Comp','chartGWPComp','chartBMPComp'].forEach(id => {
+        document.getElementById(id).innerHTML =
+          '<p class="text-center text-muted pt-5">Aucune donnée disponible — ajoutez des mesures GES</p>';
+      });
+      return;
+    }
+
+    const names = data.map(d => d.substrate);
+    const colors = data.map(d => colorForCat(d.category));
+    const texts = data.map(d => d.category === 'raffine' ? 'Raffiné' : 'Résiduel');
+
+    function bar(y, color) {
+      return {type: 'bar', x: names, y, marker: {color: colors}, text: texts,
+        textposition: 'none', hovertemplate: '%{x}<br>%{y:.2f}<br><i>%{text}</i><extra></extra>'};
+    }
+
+    Plotly.newPlot('chartCO2Comp', [bar(data.map(d => d.avg_co2_ppm))],
+      {...layout0, yaxis: {title: 'CO₂ moy. (ppm)'}}, cfg);
+
+    Plotly.newPlot('chartCH4Comp', [bar(data.map(d => d.avg_ch4_ppm))],
+      {...layout0, yaxis: {title: 'CH₄ moy. (ppm)'}}, cfg);
+
+    Plotly.newPlot('chartGWPComp', [bar(data.map(d => d.avg_gwp))],
+      {...layout0, yaxis: {title: 'GWP CO₂-éq. (ppm)'}}, cfg);
+
+    Plotly.newPlot('chartBMPComp', [bar(data.map(d => d.avg_bmp))],
+      {...layout0, yaxis: {title: 'BMP moy. (mL CH₄/g MV)'}}, cfg);
+
+    // Table
+    const tbody = document.getElementById('tableCompBody');
+    tbody.innerHTML = data.map(d => `
+      <tr>
+        <td class="fw-medium">${d.substrate}</td>
+        <td class="text-center">
+          <span class="badge badge-substrate-${d.category}">${d.category === 'raffine' ? 'Raffiné' : 'Résiduel'}</span>
+        </td>
+        <td class="text-center text-danger">${d.avg_co2_ppm || '—'}</td>
+        <td class="text-center text-warning">${d.avg_ch4_ppm || '—'}</td>
+        <td class="text-center fw-bold text-primary">${d.avg_gwp || '—'}</td>
+        <td class="text-center text-success">${d.avg_bmp || '—'}</td>
+        <td class="text-center">${d.n_experiments}</td>
+        <td class="text-center">${d.n_measures}</td>
+      </tr>
+    `).join('');
+  });
+
+// Bilan individuel
+document.getElementById('expSelector').addEventListener('change', function() {
+  const id = this.value;
+  const card = document.getElementById('bilanCard');
+  if (!id) { card.classList.add('d-none'); return; }
+
+  fetch(`/api/experience/${id}/bilan`)
+    .then(r => r.json())
+    .then(b => {
+      if (b.error) { card.classList.add('d-none'); return; }
+      card.classList.remove('d-none');
+      document.getElementById('bilanContent').innerHTML = `
+        <div class="col-md-3">
+          <div class="card border-0 bg-light text-center py-3">
+            <div class="text-muted small">Substrat</div>
+            <div class="fw-bold">${b.substrate}</div>
+            <span class="badge badge-substrate-${b.category} mt-1">${b.category}</span>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card border-0 bg-danger bg-opacity-10 text-center py-3">
+            <div class="text-muted small">GWP total CO₂-éq. (ppm)</div>
+            <div class="fw-bold fs-4 text-danger">${b.total_gwp_co2eq}</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card border-0 bg-success bg-opacity-10 text-center py-3">
+            <div class="text-muted small">BMP max (mL CH₄/g MV)</div>
+            <div class="fw-bold fs-4 text-success">${b.max_bmp_ml_g || '—'}</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card border-0 bg-primary bg-opacity-10 text-center py-3">
+            <div class="text-muted small">Points de mesure</div>
+            <div class="fw-bold fs-4 text-primary">${b.n_measures}</div>
+          </div>
+        </div>
+      `;
+    });
+});
+</script>
+{% endblock %}

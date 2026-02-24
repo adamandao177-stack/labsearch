@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Nouveau substrat{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="d-flex align-items-center mb-4">
+      <a href="{{ url_for('substrats') }}" class="btn btn-sm btn-outline-secondary me-3">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <h1 class="h4 mb-0 fw-bold">Ajouter un substrat</h1>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nom du substrat <span class="text-danger">*</span></label>
+            <input type="text" name="name" class="form-control" required placeholder="ex: Lactosérum de fromagerie" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Catégorie <span class="text-danger">*</span></label>
+            <div class="d-flex gap-3">
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="category" id="cat_raffine" value="raffine" checked />
+                <label class="form-check-label" for="cat_raffine">
+                  <span class="badge badge-substrate-raffine">Raffiné</span>
+                  <small class="d-block text-muted">Substrat de synthèse ou analytique</small>
+                </label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="category" id="cat_residuel" value="residuel" />
+                <label class="form-check-label" for="cat_residuel">
+                  <span class="badge badge-substrate-residuel">Résiduel</span>
+                  <small class="d-block text-muted">Milieu résiduel fermentescible</small>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            <textarea name="description" class="form-control" rows="2"
+              placeholder="Origine, composition qualitative, caractéristiques notables..."></textarea>
+          </div>
+
+          <hr />
+          <p class="text-muted small mb-3">Composition (valeurs exprimales en % de la matière sèche si non précisé)</p>
+
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">Matière sèche (MS) %</label>
+              <input type="number" name="total_solids_pct" class="form-control" step="0.01" min="0" max="100" />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Matière volatile (MV) %</label>
+              <input type="number" name="volatile_solids_pct" class="form-control" step="0.01" min="0" max="100" />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Carbone total (C) % MS</label>
+              <input type="number" name="total_carbon_pct" class="form-control" step="0.01" min="0" max="100" />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Azote total (N) % MS</label>
+              <input type="number" name="total_nitrogen_pct" class="form-control" step="0.001" min="0" max="100" />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Rapport C/N</label>
+              <input type="number" name="cn_ratio" class="form-control" step="0.1" min="0"
+                placeholder="Calculé si laissé vide" />
+              <div class="form-text">Laissez vide pour calcul automatique depuis C et N.</div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-ferment px-4">
+              <i class="bi bi-save me-1"></i>Enregistrer
+            </button>
+            <a href="{{ url_for('substrats') }}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

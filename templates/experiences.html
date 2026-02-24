@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Expériences{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0 fw-bold">Expériences de fermentation</h1>
+    <p class="text-muted mb-0">Suivi des essais avec substrats raffinés et résiduels</p>
+  </div>
+  <div class="ms-auto">
+    <a href="{{ url_for('nouvelle_experience') }}" class="btn btn-ferment">
+      <i class="bi bi-plus-circle me-1"></i>Nouvelle expérience
+    </a>
+  </div>
+</div>
+
+<!-- Filtres -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body py-2">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <span class="text-muted small me-1">Filtrer :</span>
+      <a href="{{ url_for('experiences') }}"
+         class="btn btn-sm {% if not status_filter %}btn-ferment{% else %}btn-outline-secondary{% endif %}">
+        Tous
+      </a>
+      {% for key, label in status_labels.items() %}
+      <a href="{{ url_for('experiences', status=key) }}"
+         class="btn btn-sm {% if status_filter == key %}btn-{{ status_colors[key] }}{% else %}btn-outline-{{ status_colors[key] }}{% endif %}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% if experiences %}
+<div class="row g-3">
+  {% for exp in experiences %}
+  <div class="col-md-6 col-xl-4">
+    <div class="card border-0 shadow-sm h-100 exp-card">
+      <div class="card-header bg-white border-bottom d-flex align-items-center">
+        <span class="badge bg-{{ status_colors[exp.status] }} me-2">{{ status_labels[exp.status] }}</span>
+        <span class="badge badge-substrate-{{ exp.substrate.category }}">{{ exp.substrate.category }}</span>
+        <span class="ms-auto text-muted small">J{{ exp.duration_days or '?' }}</span>
+      </div>
+      <div class="card-body">
+        <h6 class="fw-bold mb-1">{{ exp.name }}</h6>
+        <p class="text-muted small mb-2">
+          <i class="bi bi-layers me-1"></i>{{ exp.substrate.name }}<br />
+          <i class="bi bi-thermometer me-1"></i>{{ exp.temperature_c }}°C &nbsp;
+          <i class="bi bi-droplet me-1"></i>pH {{ exp.initial_ph }}
+        </p>
+        {% if exp.microorganism %}
+        <p class="mb-2">
+          <span class="badge bg-light text-dark border">
+            <i class="bi bi-bug me-1"></i>{{ exp.microorganism }}
+          </span>
+        </p>
+        {% endif %}
+        <div class="d-flex gap-2 text-muted small">
+          <span><i class="bi bi-graph-up me-1"></i>{{ exp.measurements|length }} mesure(s)</span>
+          <span><i class="bi bi-flask me-1"></i>{{ exp.fermentation_type }}</span>
+        </div>
+      </div>
+      <div class="card-footer bg-white border-top d-flex gap-2">
+        <a href="{{ url_for('experience_detail', exp_id=exp.id) }}" class="btn btn-sm btn-outline-primary flex-grow-1">
+          <i class="bi bi-eye me-1"></i>Détails
+        </a>
+        <a href="{{ url_for('nouvelle_mesure', exp_id=exp.id) }}" class="btn btn-sm btn-outline-success">
+          <i class="bi bi-plus"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-journal-x fs-1 d-block mb-3"></i>
+  <h5>Aucune expérience
+    {% if status_filter %}avec le statut « {{ status_labels.get(status_filter, status_filter) }} »{% endif %}
+  </h5>
+  <a href="{{ url_for('nouvelle_experience') }}" class="btn btn-ferment mt-2">
+    <i class="bi bi-plus-circle me-1"></i>Créer une expérience
+  </a>
+</div>
+{% endif %}
+{% endblock %}

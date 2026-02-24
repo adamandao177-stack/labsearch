@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0 fw-bold">Tableau de bord</h1>
+    <p class="text-muted mb-0">Suivi des fermentations &amp; émissions GES — Substrats raffinés vs résiduels</p>
+  </div>
+  <div class="ms-auto">
+    <a href="{{ url_for('nouvelle_experience') }}" class="btn btn-ferment">
+      <i class="bi bi-plus-circle me-1"></i>Nouvelle expérience
+    </a>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="kpi-icon bg-primary-soft text-primary">
+          <i class="bi bi-journal-medical fs-3"></i>
+        </div>
+        <div>
+          <div class="kpi-value">{{ total_exp }}</div>
+          <div class="kpi-label">Expériences totales</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="kpi-icon bg-success-soft text-success">
+          <i class="bi bi-activity fs-3"></i>
+        </div>
+        <div>
+          <div class="kpi-value text-success">{{ running }}</div>
+          <div class="kpi-label">En cours</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="kpi-icon bg-warning-soft text-warning">
+          <i class="bi bi-graph-up fs-3"></i>
+        </div>
+        <div>
+          <div class="kpi-value">{{ total_measures }}</div>
+          <div class="kpi-label">Mesures GES enregistrées</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card kpi-card border-0 shadow-sm h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="kpi-icon bg-danger-soft text-danger">
+          <i class="bi bi-cloud-haze2 fs-3"></i>
+        </div>
+        <div>
+          <div class="kpi-value">{{ avg_co2 }} <small class="fs-6">ppm</small></div>
+          <div class="kpi-label">CO₂ moyen (20 dernières)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Expériences récentes -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom d-flex align-items-center">
+        <i class="bi bi-clock-history me-2 text-ferment"></i>
+        <span class="fw-semibold">Expériences récentes</span>
+        <a href="{{ url_for('experiences') }}" class="ms-auto btn btn-sm btn-outline-secondary">Voir tout</a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_experiments %}
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Expérience</th>
+              <th>Substrat</th>
+              <th>Type</th>
+              <th>Statut</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exp in recent_experiments %}
+            <tr>
+              <td class="fw-medium">{{ exp.name }}</td>
+              <td>
+                <span class="badge badge-substrate-{{ exp.substrate.category }}">
+                  {{ exp.substrate.name }}
+                </span>
+              </td>
+              <td><span class="badge bg-light text-dark">{{ exp.fermentation_type }}</span></td>
+              <td>
+                <span class="badge bg-{{ status_colors[exp.status] }}">
+                  {{ status_labels[exp.status] }}
+                </span>
+              </td>
+              <td>
+                <a href="{{ url_for('experience_detail', exp_id=exp.id) }}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-eye"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-journal-x fs-1 d-block mb-2"></i>
+          Aucune expérience. <a href="{{ url_for('nouvelle_experience') }}">Créer la première</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Substrats disponibles -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom d-flex align-items-center">
+        <i class="bi bi-layers me-2 text-ferment"></i>
+        <span class="fw-semibold">Substrats disponibles</span>
+        <a href="{{ url_for('substrats') }}" class="ms-auto btn btn-sm btn-outline-secondary">Gérer</a>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <div class="d-flex align-items-center mb-2">
+            <span class="badge badge-substrate-raffine me-2">Raffinés</span>
+            <span class="text-muted small">{{ substrates | selectattr('category','equalto','raffine') | list | length }} substrat(s)</span>
+          </div>
+          {% for s in substrates if s.category == 'raffine' %}
+          <div class="substrate-chip mb-1">
+            <i class="bi bi-dot text-warning"></i>{{ s.name }}
+            {% if s.cn_ratio %}<small class="text-muted ms-1">C/N={{ s.cn_ratio }}</small>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <hr />
+        <div>
+          <div class="d-flex align-items-center mb-2">
+            <span class="badge badge-substrate-residuel me-2">Résiduels</span>
+            <span class="text-muted small">{{ substrates | selectattr('category','equalto','residuel') | list | length }} substrat(s)</span>
+          </div>
+          {% for s in substrates if s.category == 'residuel' %}
+          <div class="substrate-chip mb-1">
+            <i class="bi bi-dot text-success"></i>{{ s.name }}
+            {% if s.cn_ratio %}<small class="text-muted ms-1">C/N={{ s.cn_ratio }}</small>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Info GWP -->
+    <div class="card border-0 shadow-sm mt-3 bg-ferment-light">
+      <div class="card-body">
+        <h6 class="fw-bold mb-2"><i class="bi bi-info-circle me-1"></i>Facteurs GWP (GIEC AR6)</h6>
+        <div class="row text-center g-2">
+          <div class="col-4">
+            <div class="gwp-pill">
+              <div class="gwp-gas">CO₂</div>
+              <div class="gwp-value">×1</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="gwp-pill gwp-ch4">
+              <div class="gwp-gas">CH₄</div>
+              <div class="gwp-value">×29.8</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="gwp-pill gwp-n2o">
+              <div class="gwp-gas">N₂O</div>
+              <div class="gwp-value">×273</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
